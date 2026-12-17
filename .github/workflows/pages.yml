@@ -8,9 +8,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      mode: ${{ steps.site.outputs.mode }}
+      url: ${{ steps.site.outputs.url }}
+      index: ${{ steps.site.outputs.index }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -28,10 +39,12 @@ jobs:
           PAGES_BASE: /${{ github.event.repository.name }}/
       - run: node scripts/demo.mjs
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:browser -- demo.spec portable.spec
+      - name: Test Chromium and the offline edition
+        run: npm run test:browser -- demo.spec portable.spec
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
-      - run: npm run test:browser -- demo.spec
+      - name: Test WebKit
+        run: npm run test:browser -- demo.spec
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
           QC_BROWSER: webkit
@@ -44,12 +57,26 @@ jobs:
       - run: npm run check:public
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
+      - name: Read the configured Pages source
+        id: site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          mode=$(jq -r '.build_type' <<< "$site")
+          if [ "$mode" != workflow ]; then
+            jq -e '.build_type == "legacy" and .source.branch == "gh-pages" and .source.path == "/"' <<< "$site"
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "url=$(jq -r '.html_url' <<< "$site")" >> "$GITHUB_OUTPUT"
+          echo "index=$(sha256sum dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.build.outputs.mode == 'workflow'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -58,10 +85,74 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     steps:
       - name: Deploy
         id: publish
         uses: actions/deploy-pages@v4
+
+  publish-branch:
+    if: needs.build.outputs.mode == 'legacy'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/release
+      - name: Publish only the checked static files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir "$site"
+          tar -xf "$RUNNER_TEMP/release/artifact.tar" -C "$site"
+          test -s "$site/index.html"
+          touch "$site/.nojekyll"
+          git --work-tree="$site" add -A
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish Questionable Company from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+            # A push using GITHUB_TOKEN does not trigger Pages on its own.
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+
+  verify:
+    needs: [build, deploy, publish-branch]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.deploy.result == 'success' || needs.publish-branch.result == 'success')
+    runs-on: ubuntu-latest
+    env:
+      QC_DEPLOYED_URL: ${{ needs.build.outputs.url }}
+      QC_BROWSER: webkit
+      EXPECTED_INDEX: ${{ needs.build.outputs.index }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Wait for this release at the public URL
+        run: |
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 12 "${QC_DEPLOYED_URL}?release=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html" &&
+              echo "$EXPECTED_INDEX  $RUNNER_TEMP/live.html" | sha256sum --check; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Play a full demo on the live site using iPhone WebKit emulation
+        run: npm run test:browser -- demo.spec --grep "complete demo"
