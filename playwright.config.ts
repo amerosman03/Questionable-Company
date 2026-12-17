@@ -8,6 +8,8 @@ export default defineConfig({
   timeout: 120000,
   reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: {
+    // Cold WebKit runners may spend several seconds decoding the illustrated menu.
+    actionTimeout: 20000,
     baseURL: deployed || 'http://127.0.0.1:4173' + base,
     browserName: webkit ? 'webkit' : 'chromium',
     launchOptions: { executablePath: webkit ? undefined : process.env.CHROMIUM_PATH },

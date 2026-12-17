@@ -1,12 +1,16 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import type { Game } from '../supabase/functions/_shared/model'
 const state = (page: Page): Promise<Game> =>
   page.evaluate(() => JSON.parse(localStorage.getItem('qc:practice:1')!).game)
-const click = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true }).click({ timeout: 5000 })
+const press = (button: Locator) => (process.env.QC_DEPLOYED_URL ? button.tap() : button.click())
+const click = (page: Page, name: string) => press(page.getByRole('button', { name, exact: true }))
 test('mobile menu, configuration, help and playable local lobby', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Questionable Company' })).toBeVisible()
+  await page.locator('.brand img').evaluate((image: HTMLImageElement) => image.decode())
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
   await click(page, 'Create Expedition')
   await expect(page.getByText('Online play isn’t connected')).toBeVisible()
   await click(page, 'Close')
@@ -77,7 +81,7 @@ test('complete demo via touch-sized controls, including results, wheel and remat
         await action('Immunity')
         break
       case 'fork':
-        await page.locator('.forks button').last().click()
+        await press(page.locator('.forks button').last())
         break
       case 'talk':
       case 'result':
@@ -95,14 +99,14 @@ test('complete demo via touch-sized controls, including results, wheel and remat
       case 'won':
         await action('Spin the wheel')
         if ((await state(page)).prize === undefined)
-          await page.locator('.prizePick button').first().click()
+          await press(page.locator('.prizePick button').first())
         await expect(page.getByText(/Anyone may pass/)).toBeVisible()
         await action('Play again')
         expect((await state(page)).turn).toBe(1)
         finished = true
         break
       default:
-        await page.locator('.answers button').first().click({ timeout: 5000 })
+        await press(page.locator('.answers button').first())
     }
     if (finished) break
   }

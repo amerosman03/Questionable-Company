@@ -6,6 +6,12 @@ A social expedition for 2–6 friends, best with 3–6. Climb a branching map, p
 
 ## Play the demo
 
+[**Play Questionable Company on GitHub Pages**](https://amerosman03.github.io/Questionable-Company/)
+
+On an iPhone, open the link in Safari. Choose **Demo Mode → Start Expedition** to play with three ready explorers on one phone. You control each explorer when their name appears beside **Playing as**. No sign-in or Supabase project is needed. To save a shortcut, tap **Share → Add to Home Screen**.
+
+### Run your own copy
+
 For a quick trial, download **Questionable-Company-demo.html** if supplied with this release. Open it in a browser that permits local HTML and choose **Demo Mode → Start Expedition**. It includes the artwork, fonts and original decks and runs offline. File preview apps and some managed browsers disable scripts or storage for local files. Use the hosted site or Vite in that case. This file always runs the single-device edition.
 
 Use Node.js 24 and npm. In the project directory run the following commands.
@@ -39,9 +45,9 @@ Open the address Vite prints. Choose **Demo Mode → Start Expedition**. Three r
 
 ### Publish on GitHub Pages
 
-1. Use the dedicated **amerosman03/Questionable-Company** repository. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Ensure Pages and Actions are available on your repository plan.
-2. In **Settings → Secrets and variables → Actions → Variables**, add the two public values named above as **repository variables**. Omit both for a demo-only deployment. Anything prefixed with `VITE_` is readable by visitors.
-3. From this checkout, publish your branch with `git push -u origin work` and open a pull request from `work` into `main`. If starting with a source ZIP, first clone the repository, create a branch with `git switch -c work`, then copy the source files including the hidden `.github` directory and `.gitignore` into it. Commit those files before pushing. Check that no private material appears in the diff. Merge once the checks pass. A push to `main` runs [.github/workflows/pages.yml](.github/workflows/pages.yml). To rebuild after changing variables, go to **Actions → Check and publish Questionable Company → Run workflow → main**. Check both jobs and open the URL from the deploy job. A pull request only builds and checks the code.
+1. The live project uses **Settings → Pages → Deploy from a branch → gh-pages → / (root)**. Keep source changes on `main`. The `gh-pages` branch contains the generated site only. Do not merge that branch into the source code or edit its files by hand.
+2. Keep Supabase variables unset for the single-device demo. Once online play is ready, add the two public values under **Settings → Secrets and variables → Actions → Variables**. Anything prefixed with `VITE_` is readable by visitors.
+3. A push to `main` runs [Check and publish Questionable Company](.github/workflows/pages.yml). Pull requests run checks only. The workflow detects the Pages source and publishes only the tested `dist/` files. It also supports **GitHub Actions** as the Pages source. To rebuild manually, use **Actions → Check and publish Questionable Company → Run workflow → main**. Check the build, the selected publishing job and the live WebKit test.
 4. Vite uses the exact repository name with its capitalization as the Pages base. Invitations use `?join=123456` on the same index page. No SPA redirects are required. For a root custom domain change `PAGES_BASE` to `/`. On iPhone Safari open the HTTPS site, tap **Share → Add to Home Screen**. On Android use the browser’s Add to Home screen command. Online games require a connection.
 
 ### Test on two phones
