@@ -20,17 +20,30 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx prettier --check "src/**/*.{ts,tsx,css}" "supabase/functions/**/*.ts" "tests/*.ts"
       - run: npm test
       - name: Build the credential-free demo for browser tests
         run: npm run build
-      - run: npx playwright install --with-deps chromium
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+      - run: node scripts/demo.mjs
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:browser -- demo.spec portable.spec
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
       - run: npm run test:browser -- demo.spec
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+          QC_BROWSER: webkit
       - name: Build for GitHub Pages
         run: npm run build
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - run: npm run check:public
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

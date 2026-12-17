@@ -6,6 +6,8 @@ A social expedition for 2–6 friends, best with 3–6. Climb a branching map, p
 
 ## Play the demo
 
+For a quick trial, download **Questionable-Company-demo.html** if supplied with this release. Open it in a browser that permits local HTML and choose **Demo Mode → Start Expedition**. It includes the artwork, fonts and original decks and runs offline. File preview apps and some managed browsers disable scripts or storage for local files. Use the hosted site or Vite in that case. This file always runs the single-device edition.
+
 Use Node.js 24 and npm. In the project directory run the following commands.
 
 ```sh
@@ -22,7 +24,7 @@ Open the address Vite prints. Choose **Demo Mode → Start Expedition**. Three r
 1. Go to [Supabase](https://supabase.com), sign up, and choose **New project**. Select your organization and region, choose a project name and save your database password in a password manager. Wait until the project is running.
 2. In your project, open **Authentication → Sign In / Providers**. Enable **Allow anonymous sign-ins** and save. Anonymous players keep a session in their browser. Clearing site data or switching browsers loses access to that identity.
 3. Install [Docker](https://docs.docker.com/get-started/get-docker/) for local Supabase testing. For hosted setup, use the Supabase CLI from the repository root. Replace `YOUR_PROJECT_REF` with the project reference shown in the dashboard URL. Authenticate in the browser when prompted. Enter a database password only at the CLI’s secure prompt.
-   
+
    ```sh
    npx supabase login
    npx supabase link --project-ref YOUR_PROJECT_REF
@@ -39,7 +41,7 @@ Open the address Vite prints. Choose **Demo Mode → Start Expedition**. Three r
 
 1. Use the dedicated **amerosman03/Questionable-Company** repository. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Ensure Pages and Actions are available on your repository plan.
 2. In **Settings → Secrets and variables → Actions → Variables**, add the two public values named above as **repository variables**. Omit both for a demo-only deployment. Anything prefixed with `VITE_` is readable by visitors.
-3. Put the project on `main` by merging the project branch. A push to `main` runs [.github/workflows/pages.yml](.github/workflows/pages.yml). To rebuild after changing variables, go to **Actions → Check and publish Questionable Company → Run workflow → main**. Check both jobs and open the URL from the deploy job. A pull request only builds and checks the code.
+3. From this checkout, publish your branch with `git push -u origin work` and open a pull request from `work` into `main`. If starting with a source ZIP, first clone the repository, create a branch with `git switch -c work`, then copy the source files including the hidden `.github` directory and `.gitignore` into it. Commit those files before pushing. Check that no private material appears in the diff. Merge once the checks pass. A push to `main` runs [.github/workflows/pages.yml](.github/workflows/pages.yml). To rebuild after changing variables, go to **Actions → Check and publish Questionable Company → Run workflow → main**. Check both jobs and open the URL from the deploy job. A pull request only builds and checks the code.
 4. Vite uses the exact repository name with its capitalization as the Pages base. Invitations use `?join=123456` on the same index page. No SPA redirects are required. For a root custom domain change `PAGES_BASE` to `/`. On iPhone Safari open the HTTPS site, tap **Share → Add to Home Screen**. On Android use the browser’s Add to Home screen command. Online games require a connection.
 
 ### Test on two phones
@@ -59,14 +61,20 @@ npm run build
 npm run preview
 ```
 
-The unit and database suite uses Node’s test runner and embedded PostgreSQL (PGlite). The build checks TypeScript and emits `dist/`. Serve the build over HTTP. For the offline browser suite, build without the two public variables, stop any other Vite process for this directory, and run these commands.
+The unit and database suite uses Node’s test runner and embedded PostgreSQL (PGlite). The build checks TypeScript and emits `dist/`. Serve the build over HTTP. To reproduce the Pages checks in a Git checkout, leave both public variables unset, stop the preview server and run the following in Bash. Use the exact repository name and capitalization. The portable build writes only to `portable/`.
 
 ```sh
-npx playwright install chromium
-npm run test:browser -- demo.spec
+export PAGES_BASE=/Questionable-Company/
+npm run build
+npm run check:public
+npm run build:demo
+npx playwright install chromium webkit
+npm run test:browser -- demo.spec portable.spec
+QC_BROWSER=webkit npm run test:browser -- demo.spec
+unset PAGES_BASE
 ```
 
-For an existing Chromium installation set `CHROMIUM_PATH` to its executable. An additional online test is opt-in. Start Docker, run `npx supabase start` locally, and use the **local** API URL and publishable key in `.env.local`. Verify the local functions gateway is running. Use `npx supabase functions serve game` if your CLI needs a separate functions process. Run Vite on port 4175 and then the online test from a second terminal.
+For an existing Chromium installation set `CHROMIUM_PATH` to its executable. The two online tests are opt-in. Start Docker, run `npx supabase start` locally, and use the **local** API URL and publishable key in `.env.local`. Verify the local functions gateway is running. Use `npx supabase functions serve game` if your CLI needs a separate functions process. Run Vite on port 4175 and then the online suite from a second terminal.
 
 ```sh
 npm run dev -- --host 127.0.0.1 --port 4175
@@ -74,7 +82,7 @@ npm run dev -- --host 127.0.0.1 --port 4175
 QC_LOCAL_URL=http://127.0.0.1:4175 npm run test:browser -- online.spec
 ```
 
-Use only a disposable **local** backend for this test. It creates two anonymous players, watches Realtime, checks synchronized rolls and a private reveal, and refreshes a browser. Stop local containers with `npx supabase stop`. Remove the local variables before building the unconfigured demo.
+Use only a disposable **local** backend for these tests. The first creates two anonymous players, watches Realtime, checks synchronized rolls and a private reveal, and refreshes a browser. The second connects six browser sessions and checks competing Sabotage requests and Immunity. Stop local containers with `npx supabase stop`. Remove the local variables before building the unconfigured demo.
 
 ## Troubleshooting
 
