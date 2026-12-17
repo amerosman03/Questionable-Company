@@ -1,0 +1,1162 @@
+{
+  "schema_version": 1,
+  "pack_id": "expedition_original_starter_v1",
+  "title": "Expedition — Original Starter Pack",
+  "source": "Original supplemental prompts created for Questionable Company",
+  "notes": "Starter pack only. Fixed choices are intentional; eligible_events indicates supported mechanics. {player} is replaced by an active opponent’s display name. The question collection can be expanded without changing core game rules.",
+  "questions": [
+    {
+      "id": "JUD-001",
+      "kind": "superlative",
+      "text": "Who would accidentally reveal a surprise party before it happened?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-002",
+      "kind": "superlative",
+      "text": "Who would be the first to negotiate a discount at a five-star hotel?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-003",
+      "kind": "superlative",
+      "text": "Who would make the best emergency contact?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-004",
+      "kind": "superlative",
+      "text": "Who would get lost even with perfect directions?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-005",
+      "kind": "superlative",
+      "text": "Who is most likely to turn a five-minute story into an hour-long conversation?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-006",
+      "kind": "superlative",
+      "text": "Who would make the best spokesperson for this group?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-007",
+      "kind": "superlative",
+      "text": "Who is most likely to abandon a group trip to do their own thing?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-008",
+      "kind": "superlative",
+      "text": "Who is most likely to make a fortune from an unusual business idea?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-009",
+      "kind": "superlative",
+      "text": "Who would be the most difficult roommate?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-010",
+      "kind": "superlative",
+      "text": "Who is most likely to argue with a navigation app?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-011",
+      "kind": "superlative",
+      "text": "Who is most likely to keep a secret for decades?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-012",
+      "kind": "superlative",
+      "text": "Who would be the first to forgive a serious betrayal?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-013",
+      "kind": "superlative",
+      "text": "Who is most likely to buy something expensive and immediately regret it?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-014",
+      "kind": "superlative",
+      "text": "Who would be the best at talking their way out of trouble?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-015",
+      "kind": "superlative",
+      "text": "Who is most likely to become famous for something completely unexpected?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "JUD-016",
+      "kind": "superlative",
+      "text": "Who would you choose to lead the group if every plan fell apart?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Hall of Judgment"
+      ]
+    },
+    {
+      "id": "ALT-001",
+      "kind": "targeted",
+      "text": "What is {player} most likely to pack for a trip and never use?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-002",
+      "kind": "targeted",
+      "text": "What is the funniest thing {player} takes too seriously?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-003",
+      "kind": "targeted",
+      "text": "What nickname would suit {player} best, and why?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-004",
+      "kind": "targeted",
+      "text": "What is a habit of {player} that makes them instantly recognizable?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-005",
+      "kind": "targeted",
+      "text": "What would {player} be surprisingly good at as a profession?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-006",
+      "kind": "targeted",
+      "text": "What would you never let {player} organize for you?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-007",
+      "kind": "targeted",
+      "text": "What is the most predictable excuse {player} would make for being late?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-008",
+      "kind": "targeted",
+      "text": "What is one opinion of {player} that you rarely agree with?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-009",
+      "kind": "targeted",
+      "text": "What is something {player} gets much more credit for than they deserve?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-010",
+      "kind": "targeted",
+      "text": "What is one thing {player} could do to be a better friend?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-011",
+      "kind": "targeted",
+      "text": "What is one compliment {player} deserves but probably never hears?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-012",
+      "kind": "targeted",
+      "text": "What is the worst piece of advice you would expect {player} to give?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-013",
+      "kind": "targeted",
+      "text": "What is the least flattering part of {player}’s usual style or appearance?",
+      "category": "Personal Reflection",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": true,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-014",
+      "kind": "targeted",
+      "text": "What is a flaw {player} would struggle to admit in front of this group?",
+      "category": "Personal Reflection",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": true,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-015",
+      "kind": "targeted",
+      "text": "What is the most difficult thing about being in a relationship with someone like {player}?",
+      "category": "Personal Reflection",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": true,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "ALT-016",
+      "kind": "targeted",
+      "text": "What is the most uncomfortable truth about {player} that you have been reluctant to say?",
+      "category": "Personal Reflection",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": true,
+      "followups": [],
+      "eligible_events": [
+        "Confession Altar"
+      ]
+    },
+    {
+      "id": "EYE-001",
+      "kind": "choice",
+      "text": "Which would you rather lose access to for a month?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [
+        "Music",
+        "Movies and shows"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-002",
+      "kind": "choice",
+      "text": "Which would you choose on a free Saturday?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [
+        "A planned day out",
+        "A completely unplanned day"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-003",
+      "kind": "choice",
+      "text": "Which is more satisfying?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [
+        "Winning a close game",
+        "Winning by a landslide"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-004",
+      "kind": "choice",
+      "text": "Which would you rather have?",
+      "category": "Hypothetical Scenarios",
+      "intensity": "light",
+      "choices": [
+        "A perfect sense of direction",
+        "A perfect memory for names"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-005",
+      "kind": "choice",
+      "text": "Which would you choose for a vacation?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [
+        "A familiar favorite destination",
+        "A completely new destination"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-006",
+      "kind": "choice",
+      "text": "Which would you rather give up for a year?",
+      "category": "Money and Sacrifice",
+      "intensity": "light",
+      "choices": [
+        "Eating out",
+        "Online shopping"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-007",
+      "kind": "choice",
+      "text": "Which would bother you more?",
+      "category": "Personal Reflection",
+      "intensity": "light",
+      "choices": [
+        "Arriving too early",
+        "Arriving too late"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-008",
+      "kind": "choice",
+      "text": "Which would you prefer to receive?",
+      "category": "Love and Relationships",
+      "intensity": "light",
+      "choices": [
+        "A thoughtful surprise",
+        "Something you specifically requested"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-009",
+      "kind": "choice",
+      "text": "Which would you rather be known for?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [
+        "Keeping promises",
+        "Keeping your cool under pressure"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-010",
+      "kind": "choice",
+      "text": "Which would you choose if you could improve only one?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [
+        "Your patience",
+        "Your confidence"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-011",
+      "kind": "choice",
+      "text": "Which is harder for you?",
+      "category": "Personal Reflection",
+      "intensity": "medium",
+      "choices": [
+        "Asking for help",
+        "Admitting you were wrong"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-012",
+      "kind": "choice",
+      "text": "Which would you prefer from a close friend?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [
+        "Blunt advice",
+        "Gentle advice"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-013",
+      "kind": "choice",
+      "text": "Which would you rather have?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [
+        "A few people who understand you deeply",
+        "Many people who enjoy your company"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-014",
+      "kind": "choice",
+      "text": "Which would you protect first?",
+      "category": "Money and Sacrifice",
+      "intensity": "medium",
+      "choices": [
+        "Your time",
+        "Your money"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-015",
+      "kind": "choice",
+      "text": "Which would you rather risk?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Failing publicly",
+        "Missing a major opportunity"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-016",
+      "kind": "choice",
+      "text": "Which is more important in a disagreement?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Reaching a fair outcome",
+        "Preserving the relationship"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-017",
+      "kind": "choice",
+      "text": "Which would be harder to forgive?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [
+        "A broken promise",
+        "A deliberate lie"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-018",
+      "kind": "choice",
+      "text": "Which would you choose if you had to sacrifice one?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Privacy",
+        "Recognition"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-019",
+      "kind": "choice",
+      "text": "Which would you rather understand completely?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Why people make decisions",
+        "Why you make decisions"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "EYE-020",
+      "kind": "choice",
+      "text": "Which regret would trouble you more?",
+      "category": "Life and Philosophy",
+      "intensity": "intense",
+      "choices": [
+        "Taking a risk that failed",
+        "Never taking the risk"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-001",
+      "kind": "choice",
+      "text": "Your friend is about to accept a job you believe will make them miserable. They are excited. What do you do?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [
+        "Share your concern immediately",
+        "Wait until they ask",
+        "Support their decision without comment"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "DIS-002",
+      "kind": "choice",
+      "text": "A coworker earns praise for an idea you both developed. What do you do?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Correct the record publicly",
+        "Speak to them privately",
+        "Let it go"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "DIS-003",
+      "kind": "choice",
+      "text": "A close friend tells you a harmless secret that another friend would desperately want to know. What do you do?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Keep the secret",
+        "Tell the other friend"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-004",
+      "kind": "choice",
+      "text": "You can accept a much better salary but will have significantly less free time. What matters most?",
+      "category": "Money and Sacrifice",
+      "intensity": "medium",
+      "choices": [
+        "Higher salary",
+        "More free time"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-005",
+      "kind": "choice",
+      "text": "A friend repeatedly cancels plans at the last minute. What is your first response?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [
+        "Confront them",
+        "Stop inviting them",
+        "Give them another chance"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "DIS-006",
+      "kind": "choice",
+      "text": "Should a person apologize for harm they caused even if their intentions were good?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-007",
+      "kind": "choice",
+      "text": "If your friend makes a serious mistake, what is your first responsibility?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Support them",
+        "Challenge them"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-008",
+      "kind": "choice",
+      "text": "Should a person be expected to forgive someone who sincerely apologizes?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-009",
+      "kind": "choice",
+      "text": "You discover that an admired public figure privately behaved badly years ago. Does it change your view of their work?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Yes",
+        "No",
+        "It depends on the harm"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "DIS-010",
+      "kind": "choice",
+      "text": "A group decision will benefit everyone except one person who strongly objects. What do you prioritize?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Majority preference",
+        "Protecting the dissenting person"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-011",
+      "kind": "choice",
+      "text": "Which is more valuable in a difficult conversation?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Being understood",
+        "Understanding the other person"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "DIS-012",
+      "kind": "choice",
+      "text": "Would you accept a guaranteed comfortable life if it meant giving up the chance to achieve your biggest ambition?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "Chamber of Dispute",
+        "Chamber of Mirrors",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "CAT-001",
+      "kind": "chain",
+      "text": "If you could receive an honest report on how everyone in your life experiences your friendship, would you read it?",
+      "category": "Personal Reflection",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": false,
+      "followups": [
+        "Would you still read it if the feedback could not be attributed to anyone?",
+        "What kind of criticism would you find hardest to accept?",
+        "Would you want the people closest to you to read a similar report about themselves?"
+      ],
+      "eligible_events": [
+        "Hidden Catacombs"
+      ]
+    },
+    {
+      "id": "CAT-002",
+      "kind": "chain",
+      "text": "A lifelong friend asks you to give up a major opportunity to help them through a difficult year. Would you do it?",
+      "category": "Love and Relationships",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": false,
+      "followups": [
+        "Would your answer change if they had once made a similar sacrifice for you?",
+        "At what point does loyalty become an unfair expectation?"
+      ],
+      "eligible_events": [
+        "Hidden Catacombs"
+      ]
+    },
+    {
+      "id": "CAT-003",
+      "kind": "chain",
+      "text": "If you could remove one regret from your life without changing what happened, would you?",
+      "category": "Life and Philosophy",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": false,
+      "followups": [
+        "Would losing the regret also mean losing the lesson you learned?",
+        "Is regret valuable even when nothing can be repaired?"
+      ],
+      "eligible_events": [
+        "Hidden Catacombs"
+      ]
+    },
+    {
+      "id": "CAT-004",
+      "kind": "chain",
+      "text": "You can learn exactly which of your current goals will succeed and which will fail. Would you want to know?",
+      "category": "Hypothetical Scenarios",
+      "intensity": "intense",
+      "choices": [],
+      "brutal": false,
+      "followups": [
+        "Would you abandon a goal if you knew the outcome would disappoint you?",
+        "What makes an effort worthwhile when success is impossible?"
+      ],
+      "eligible_events": [
+        "Hidden Catacombs"
+      ]
+    },
+    {
+      "id": "ORD-001",
+      "kind": "open",
+      "text": "What small luxury would you refuse to give up, even if you were trying to save money?",
+      "category": "Money and Sacrifice",
+      "intensity": "light",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-002",
+      "kind": "open",
+      "text": "If you had to give a ten-minute presentation without preparing, what topic would you choose?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-003",
+      "kind": "open",
+      "text": "What is a skill you are embarrassed not to have learned yet?",
+      "category": "Personal Reflection",
+      "intensity": "light",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-004",
+      "kind": "open",
+      "text": "If you could invent a holiday just for your friends, what would it celebrate?",
+      "category": "Hypothetical Scenarios",
+      "intensity": "light",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-005",
+      "kind": "open",
+      "text": "What is a harmless rule that you think society takes too seriously?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-006",
+      "kind": "open",
+      "text": "What is a friendship habit you appreciate more now than you used to?",
+      "category": "Love and Relationships",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-007",
+      "kind": "open",
+      "text": "What is one thing you hope never changes about your life?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "ORD-008",
+      "kind": "open",
+      "text": "What ordinary moment from your life would you most want to experience again decades from now?",
+      "category": "Life and Mortality",
+      "intensity": "medium",
+      "choices": [],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary"
+      ]
+    }
+  ]
+}

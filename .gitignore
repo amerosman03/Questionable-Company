@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.local
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+private/
+*private_questions*.json
+*.pdf
+*stock*.json
+test-results/
+playwright-report/

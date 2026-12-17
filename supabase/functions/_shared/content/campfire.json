@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "pack_id": "campfire_v1",
+  "title": "Campfire Tales",
+  "source": "Original supplemental prompts created for Questionable Company",
+  "notes": "Eight extra choices for late nights around the fire.",
+  "questions": [
+    {
+      "id": "FIRE-001",
+      "kind": "choice",
+      "text": "The last room in the lodge costs your entire emergency fund. Do you book it?",
+      "category": "Money and Sacrifice",
+      "intensity": "medium",
+      "choices": [
+        "Book it",
+        "Sleep outside"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth",
+        "Chamber of Mirrors",
+        "Chamber of Dispute"
+      ]
+    },
+    {
+      "id": "FIRE-002",
+      "kind": "choice",
+      "text": "Someone left a full pack at the trailhead. Night is falling. Do you take it to the ranger station or leave it there?",
+      "category": "Morality and Ethics",
+      "intensity": "medium",
+      "choices": [
+        "Take it in",
+        "Leave it"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth",
+        "Chamber of Mirrors",
+        "Chamber of Dispute"
+      ]
+    },
+    {
+      "id": "FIRE-003",
+      "kind": "choice",
+      "text": "Who would you share a tent with?",
+      "category": "Love and Relationships",
+      "intensity": "light",
+      "choices": [
+        "A snorer",
+        "A sleep talker"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "FIRE-004",
+      "kind": "choice",
+      "text": "Pick a reliable guide through an enchanted forest.",
+      "category": "Hypothetical Scenarios",
+      "intensity": "light",
+      "choices": [
+        "A talking fox",
+        "A silent giant"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth",
+        "Crossing Fates"
+      ]
+    },
+    {
+      "id": "FIRE-005",
+      "kind": "choice",
+      "text": "Would you walk a thousand miles if nobody would ever believe you did it?",
+      "category": "Life and Philosophy",
+      "intensity": "medium",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "FIRE-006",
+      "kind": "choice",
+      "text": "Which camp job do you claim first?",
+      "category": "Personal Reflection",
+      "intensity": "light",
+      "choices": [
+        "Lighting the fire",
+        "Telling the stories"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "FIRE-007",
+      "kind": "choice",
+      "text": "Which would you bring to a midnight picnic?",
+      "category": "Anything Goes",
+      "intensity": "light",
+      "choices": [
+        "A telescope",
+        "A guitar",
+        "An absurd amount of dessert"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth"
+      ]
+    },
+    {
+      "id": "FIRE-008",
+      "kind": "choice",
+      "text": "Would you scatter a loved one’s ashes in a forbidden place at their request?",
+      "category": "Life and Mortality",
+      "intensity": "intense",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "brutal": false,
+      "followups": [],
+      "eligible_events": [
+        "ordinary",
+        "Eye of Truth"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+project_id = "questionable-company"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[functions.game]
+# The handler validates the JWT with the Auth user endpoint. Supports asymmetric signing keys.
+verify_jwt = false
