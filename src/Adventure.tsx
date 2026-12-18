@@ -41,9 +41,9 @@ function Pack({ p, g }: { p: Player; g: Game }) {
     </>
   )
 }
-function Victory({ g, me, send, reduced }: Play & { reduced: boolean }) {
+export function Victory({ g, me, send, reduced }: Play & { reduced: boolean }) {
   const w = byId(g, g.winner!),
-    mine = w.id === me || (!w.online && me === g.host)
+    mine = w.id === me || (!g.party && !w.online && me === g.host)
   const [spinning, set] = useState(false)
   const before = useRef(g.spin)
   useEffect(() => {
@@ -148,6 +148,11 @@ function Victory({ g, me, send, reduced }: Play & { reduced: boolean }) {
           </div>
         ))}
       </div>
+      {g.party && !w.online && g.prize === undefined && me === g.host && (
+        <button className="btn" onClick={() => send('lobby')}>
+          Return to lobby
+        </button>
+      )}
       {g.prize !== undefined &&
         !spinning &&
         (me === g.host ? (

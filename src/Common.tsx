@@ -238,6 +238,12 @@ export function Guide() {
         Gather 2–6 friends, ideally 3–6, in person or on a voice call. Each player joins on their
         own device. In Demo Mode, one person acts for everyone on one device.
       </p>
+      <h3>Party Mode</h3>
+      <p>
+        Choose Host Party on the TV. With online play connected, each explorer scans the code on
+        their phone. In the simulation, open one controller tab per explorer in the same browser.
+        The display takes no seat. Keep answers private until the TV reveals them.
+      </p>
       <h3>On your turn</h3>
       <p>
         Roll, keep or re-roll, then watch for Sabotage. Overshoot and you stay put. Choose a route
@@ -320,7 +326,7 @@ export function Profile({
   code,
   label = 'Save explorer',
 }: {
-  players?: Player[]
+  players?: Pick<Player, 'id' | 'name' | 'hero'>[]
   packs?: string[]
   edit?: Player
   save: (p: { name: string; hero: number }, code?: string) => void
@@ -329,7 +335,8 @@ export function Profile({
 }) {
   const heroes = heroCatalog().filter((h) => !h.pack || packs.includes(h.pack))
   const used = (i: number) => players.some((p) => p.id !== edit?.id && p.hero === i)
-  const [hero, set] = useState(edit?.hero ?? heroes.find((h) => !used(h.id))!.id)
+  const [choice, set] = useState(edit?.hero)
+  const hero = choice !== undefined && !used(choice) ? choice : heroes.find((h) => !used(h.id))!.id
   const [name, rename] = useState(edit?.name ?? '')
   const [room, roomCode] = useState(code)
   const [duplicate, flagDuplicate] = useState(false)

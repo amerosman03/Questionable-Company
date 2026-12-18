@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
   BookOpen,
+  MonitorPlay,
   Compass,
   Settings,
   Volume2,
@@ -33,11 +34,19 @@ import {
 import { importDeck } from './importDeck'
 import { Guide, Modal, Profile, type Send } from './Common'
 import { Lobby } from './Lobby'
+import { PartyDisplay } from './PartyDisplay'
+import { Controller } from './Controller'
+import { simulate, roster, screenKey, seatKey } from './partySimulation'
+import type { Identity } from '../supabase/functions/_shared/model'
+import './party.css'
 import { Adventure } from './Adventure'
 import type { Pack } from '../supabase/functions/_shared/content'
 import { privatePhases } from '../supabase/functions/_shared/model'
 
-const param = new URLSearchParams(location.search).get('join')
+const query = new URLSearchParams(location.search)
+const param = query.get('partyDemo') ?? query.get('join')
+const simJoin = !configured || query.has('partyDemo')
+const restore = query.get('screen') ?? query.get('controller') ?? query.get('partyRoom')
 const invite = param && /^\d{6}$/.test(param) ? param : null
 type Popup = 'guide' | 'settings' | 'create' | 'join' | 'exit' | 'resume'
 function read(key: string) {
@@ -81,6 +90,32 @@ function App() {
   const [snap, setSnap] = useState<Snapshot>()
   const offset = useRef(0)
   const game = snap?.game
+  const phone = !!game?.party && game.host !== snap?.me
+  const [confirmation, confirm] = useState('')
+  const [taken, occupants] = useState<Identity[]>([])
+  const resumeScreen = !configured && read(screenKey)
+  let resumeSeat: string | null = null
+  try {
+    if (!configured) resumeSeat = sessionStorage.getItem(seatKey)
+  } catch {
+    /* storage unavailable */
+  }
+  useEffect(() => {
+    if (restore && /^\d{6}$/.test(restore)) {
+      if (query.has('partyRoom') && configured) openOnline(undefined, undefined, restore)
+      else if (!query.has('partyRoom'))
+        openSimulation(restore, query.has('screen'), undefined, query.get('explorer') ?? undefined)
+    }
+    if (simJoin && invite)
+      void roster(invite)
+        .then(occupants)
+        .catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (!confirmation) return
+    const id = setTimeout(() => confirm(''), 2200)
+    return () => clearTimeout(id)
+  }, [confirmation])
   const resumeOnline = configured && read(onlineKey),
     resumeDemo = !session && read(demoKey)
   function change(next: Partial<Options>) {
@@ -92,23 +127,38 @@ function App() {
     warn(false)
   }
   useEffect(() => {
-    configure(options)
+    configure(phone ? { ...options, mute: true } : options)
     document.documentElement.classList.toggle('reduce', options.reduced)
     try {
       localStorage.setItem('qc:settings', JSON.stringify(options))
     } catch {
       /* private browsing */
     }
-  }, [options])
-  useEffect(() => (options.music ? music(game) : undefined), [options.music, game?.turn])
+  }, [options, phone])
+  useEffect(
+    () => (!phone && options.music ? music(game) : undefined),
+    [phone, options.music, game?.turn],
+  )
   useEffect(() => {
-    if (game) cue(game)
-  }, [game?.step])
+    if (game && !phone && !(game.party && game.phase === 'won' && game.spin !== undefined))
+      cue(game)
+  }, [game?.step, phone])
+  useEffect(() => {
+    if (game?.party && !phone && game.waiting.length && game.decisions !== game.waiting.length)
+      tone(740, 0.12)
+  }, [game?.waiting.length])
   useEffect(() => {
     if (!error) return
     const t = setTimeout(() => alert(''), 5500)
     return () => clearTimeout(t)
   }, [error])
+  useEffect(() => {
+    if (game?.party && !phone && game.roll) {
+      if (game.attacker && game.phase !== 'defend') tone(80, 0.75, 0, 'sawtooth')
+      if (!['reroll', 'sabotage', 'defend'].includes(game.phase))
+        for (let i = 0; i < 6; i++) tone(100 + i * 30, 0.075, i * 0.06, 'triangle')
+    }
+  }, [game?.roll, game?.attacker])
   const refresh = useRef<() => void>(() => {})
   useEffect(() => {
     if (!session) return
@@ -127,7 +177,11 @@ function App() {
       } catch (e) {
         if (!closed) {
           if ((e as Error).message === 'Room unavailable') {
-            localStorage.removeItem(onlineKey)
+            if (session?.simulated) {
+              const storage = phone ? sessionStorage : localStorage,
+                key = phone ? seatKey : screenKey
+              if (storage.getItem(key) === game?.code) storage.removeItem(key)
+            } else localStorage.removeItem(onlineKey)
             menu()
             alert('Room expired or unavailable.')
           } else warn(true)
@@ -142,7 +196,10 @@ function App() {
     }
     refresh.current = sync
     const off = session.listen(sync),
-      interval = session.demo ? undefined : setInterval(sync, 6000)
+      interval =
+        session.demo && !session.simulated
+          ? undefined
+          : setInterval(sync, session.simulated ? 2500 : 6000)
     window.addEventListener('online', sync)
     window.addEventListener('focus', sync)
     return () => {
@@ -154,7 +211,7 @@ function App() {
     }
   }, [session])
   useEffect(() => {
-    if (!game?.deadline) return
+    if (!game?.deadline || game.displayOnline === false) return
     const timer = setTimeout(
       () => refresh.current(),
       Math.max(150, game.deadline + offset.current - Date.now() + 120),
@@ -176,8 +233,10 @@ function App() {
   }
   const send: Send = (type, value, as) =>
     void run(async () => {
-      if (privatePhases.includes(game!.phase)) tone(740, 0.12)
+      const privateAction = privatePhases.includes(game!.phase)
+      if (privateAction && !phone) tone(740, 0.12)
       receive(await session!.send({ type, value, step: game!.step, id: uniqueId() }, as))
+      if (phone && privateAction) confirm(type === 'pass' ? 'Pass confirmed' : 'Answer locked in')
     })
   function openDemo(resume = false) {
     void run(async () => {
@@ -188,21 +247,60 @@ function App() {
       show(undefined)
     })
   }
-  function openOnline(name?: string, hero?: number, code?: string) {
+
+  function enter({ session, snapshot }: { session: Session; snapshot: Snapshot }) {
+    receive(snapshot)
+    setSession(session)
+    show(undefined)
+    const path = !snapshot.game.party
+      ? ''
+      : !session.simulated
+        ? 'partyRoom'
+        : snapshot.me === snapshot.game.host
+          ? 'screen'
+          : 'controller'
+    history.replaceState(
+      null,
+      '',
+      location.pathname + (path ? '?' + path + '=' + snapshot.game.code : ''),
+    )
+  }
+  function openSimulation(
+    code?: string,
+    display = false,
+    profile?: Omit<Identity, 'id'>,
+    recover?: string,
+  ) {
     void run(async () => {
-      const result = await online({
-        op: name ? (code ? 'join' : 'create') : 'sync',
-        code,
-        name,
-        hero,
-      })
-      receive(result.snapshot)
-      setSession(result.session)
-      show(undefined)
-      history.replaceState(null, '', location.pathname)
+      if (location.protocol === 'file:')
+        throw Error(
+          'Open the published website to simulate a party in multiple tabs. Demo Mode works offline.',
+        )
+      enter(
+        await simulate(
+          { op: profile ? 'join' : code ? 'sync' : 'create', code, ...profile },
+          display,
+          recover,
+        ),
+      )
+    })
+  }
+  function openOnline(name?: string, hero?: number, code?: string, party = false) {
+    void run(async () => {
+      enter(
+        await online({
+          op: party ? 'create' : name ? (code ? 'join' : 'create') : 'sync',
+          code,
+          name,
+          hero,
+          party,
+        }),
+      )
     })
   }
   function menu() {
+    if (game?.party && document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    confirm('')
     setSession(undefined)
     setSnap(undefined)
     show(undefined)
@@ -223,11 +321,25 @@ function App() {
         }
       : null
   return (
-    <div className={'app ' + (busy ? 'busy' : '')} onPointerDownCapture={unlock}>
+    <div
+      className={'app ' + (busy ? 'busy' : '')}
+      onPointerDownCapture={phone || (!session && popup === 'join') ? undefined : unlock}
+    >
       <div className="scenery" />
       <Dust />
       {play && session ? (
-        game?.phase === 'lobby' ? (
+        game?.party ? (
+          phone ? (
+            <Controller {...play} offset={offset.current} confirmation={confirmation} />
+          ) : (
+            <PartyDisplay
+              {...play}
+              guide={() => show('guide')}
+              offset={offset.current}
+              reduced={options.reduced}
+            />
+          )
+        ) : game?.phase === 'lobby' ? (
           <Lobby
             {...play}
             pack={pack}
@@ -264,9 +376,19 @@ function App() {
             </p>
           </div>
           <nav className="actions" aria-label="Expeditions">
-            <button className="btn primary" onClick={() => show('create')}>
+            <button
+              className="btn primary"
+              onClick={() =>
+                configured
+                  ? openOnline(undefined, undefined, undefined, true)
+                  : openSimulation(undefined, true)
+              }
+            >
+              <MonitorPlay /> Host Party <ChevronRight />
+            </button>
+            <button className="btn createOnline" onClick={() => show('create')}>
               <Compass />
-              Create Expedition
+              Create Online Expedition
               <ChevronRight />
             </button>
             <button className="btn" onClick={() => show('join')}>
@@ -280,6 +402,15 @@ function App() {
               <ChevronRight />
             </button>
           </nav>
+          {resumeSeat ? (
+            <button className="resume" onClick={() => openSimulation(resumeSeat!)}>
+              <Undo2 size={17} /> Rejoin controller {resumeSeat}
+            </button>
+          ) : resumeScreen ? (
+            <button className="resume" onClick={() => openSimulation(resumeScreen, true)}>
+              <Undo2 size={17} /> Reopen TV {resumeScreen}
+            </button>
+          ) : null}
           {resumeOnline && (
             <button
               className="resume"
@@ -380,7 +511,20 @@ function App() {
           title={popup === 'join' ? 'Join Expedition' : 'Create Expedition'}
           close={() => show(undefined)}
         >
-          {configured ? (
+          {popup === 'join' && simJoin ? (
+            <>
+              <p className="simulationNote">
+                <b>Simulated controller</b> · Use the same browser on the same computer as the TV.
+                Separate phones need online play.
+              </p>
+              <Profile
+                players={taken}
+                code={invite ?? ''}
+                label="Join simulation"
+                save={(profile, code) => openSimulation(code, false, profile)}
+              />
+            </>
+          ) : configured ? (
             <Profile
               code={popup === 'join' ? (invite ?? '') : undefined}
               label={popup === 'join' ? 'Join room' : 'Create room'}
@@ -417,13 +561,32 @@ function App() {
       {popup === 'exit' && session && (
         <Modal title="Expedition menu" close={() => show(undefined)}>
           <p>
-            {session.demo
-              ? 'Keep your demo on this device to resume later, or erase its local save.'
-              : 'Online play continues when you leave this screen. Timed decisions will expire.'}
+            {game?.party
+              ? phone
+                ? 'Keep this session to reconnect on this device.'
+                : 'Keep this display to reconnect later. Ending the party closes the room for everyone.'
+              : session.demo
+                ? 'Keep your demo on this device to resume later, or erase its local save.'
+                : 'Online play continues when you leave this screen. Timed decisions will expire.'}
           </p>
           <button className="btn" onClick={() => show(undefined)}>
             Continue
           </button>
+          {session.simulated && game?.party && !phone && game.players.length > 0 && (
+            <details className="reopen">
+              <summary>Reopen a controller tab</summary>
+              {game.players.map((p) => (
+                <a
+                  key={p.id}
+                  target="_blank"
+                  rel="noopener"
+                  href={'?controller=' + game.code + '&explorer=' + encodeURIComponent(p.id)}
+                >
+                  {p.name}
+                </a>
+              ))}
+            </details>
+          )}
           <button className="text" onClick={menu}>
             Main menu · Keep session
           </button>
@@ -436,7 +599,13 @@ function App() {
               })
             }
           >
-            {session.demo ? 'End and erase demo' : 'Leave room'}
+            {game?.party
+              ? phone
+                ? 'Leave room'
+                : 'End party'
+              : session.demo
+                ? 'End and erase demo'
+                : 'Leave room'}
           </button>
         </Modal>
       )}

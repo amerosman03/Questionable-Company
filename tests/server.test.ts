@@ -17,6 +17,7 @@ test('Postgres migration, service transactions, private reads and race handling'
  `)
   await db.exec(readFileSync('supabase/migrations/202606010001_expeditions.sql', 'utf8'))
   await db.exec(readFileSync('supabase/migrations/202606010002_cleanup.sql', 'utf8'))
+  await db.exec(readFileSync('supabase/migrations/202606010003_party_display.sql', 'utf8'))
   const rpc: RPC = async (name, params) => {
     const args = Object.values(params).map((x) => (typeof x === 'object' ? JSON.stringify(x) : x))
     const sql =
@@ -52,6 +53,41 @@ test('Postgres migration, service transactions, private reads and race handling'
     await db.exec('reset role;set role anon')
     await assert.rejects(db.query('select * from public.qc_changes'), /permission denied/)
     await db.exec('reset role;set role service_role')
+  })
+  await t.test('party display has membership, no seat and only hosting commands', async () => {
+    const display = crypto.randomUUID()
+    const created = await handle(display, { op: 'create', party: true }, rpc)
+    const partyCode = created.game!.code
+    const dispatch = async (actor: string, body: RequestData) =>
+      (await handle(actor, { ...body, code: partyCode }, rpc)).game!
+    const action = (actor: string, type: Action['type'], step = 0, value?: unknown) =>
+      dispatch(actor, { op: 'act', action: { id: crypto.randomUUID(), type, step, value } })
+    const sync = () => dispatch(display, { op: 'sync' })
+    assert.deepEqual((await sync()).players, [])
+    await assert.rejects(action(display, 'ready', 0, true))
+    await assert.rejects(dispatch(display, { op: 'join', name: 'Interloper', hero: 0 }))
+    const ids = Array.from({ length: 6 }, () => crypto.randomUUID())
+    const seat = (i: number) => dispatch(ids[i], { op: 'join', name: 'Guest ' + i, hero: i })
+    await seat(0)
+    await dispatch(ids[0], { op: 'leave' })
+    assert.equal((await sync()).players.length, 0)
+    await Promise.all(ids.map((_, i) => seat(i)))
+    const lobby = await sync()
+    assert.equal(lobby.players.length, 6)
+    assert(lobby.players.every((p) => p.id !== display))
+    await assert.rejects(dispatch(stranger, { op: 'join', name: 'Late', hero: 6 }))
+    await assert.rejects(action(ids[0], 'settings', 0, lobby.settings))
+    await assert.rejects(action(ids[0], 'start'))
+    await Promise.all(ids.map((id) => action(id, 'ready', 0, true)))
+    const playing = await action(display, 'start')
+    await assert.rejects(action(display, 'roll', playing.step))
+    assert.equal(playing.host, display)
+    assert.equal(playing.active, (await sync()).active)
+    assert.equal((await dispatch(ids[2], { op: 'sync' })).active, playing.active)
+    await assert.rejects(dispatch(stranger, { op: 'sync' }))
+    await dispatch(display, { op: 'leave' })
+    await assert.rejects(sync())
+    await assert.rejects(dispatch(ids[1], { op: 'sync' }))
   })
   let g: Game
   await t.test('two simultaneous joins retry stale revisions, then lock the roster', async () => {

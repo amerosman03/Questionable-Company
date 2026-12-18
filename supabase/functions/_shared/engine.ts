@@ -42,7 +42,7 @@ function member(g: Game, id: string) {
   return p
 }
 export function view(room: Room, id: string): Game {
-  member(room.game, id)
+  if (!isDisplay(room.game, id)) member(room.game, id)
   const g = structuredClone(room.game)
   // Hide even indirect information about a spent prediction token until reveal.
   if (g.phase === 'predict' || g.phase === 'answer') {
@@ -86,10 +86,18 @@ function profile(g: Game, id: string, name: string, hero: number) {
   )
   return { name: name.trim(), hero }
 }
-export function createRoom(code: string, player: Identity, now: number, demo = false): Room {
+export function isDisplay(g: Game, id: string) {
+  return g.party === true && g.host === id
+}
+export function createRoom(
+  code: string,
+  player: Identity | string,
+  now: number,
+  demo = false,
+): Room {
   const game: Game = {
     code,
-    host: player.id,
+    host: typeof player === 'string' ? player : player.id,
     players: [],
     settings: { length: 'Standard', brutal: true, packs: [] },
     rules: ruleset,
@@ -106,25 +114,29 @@ export function createRoom(code: string, player: Identity, now: number, demo = f
     remaining: 0,
     effects: [],
   }
-  return join(
-    {
-      game,
-      hidden: {},
-      history: [],
-      seen: {},
-      actions: [],
-      votes: {},
-      first: {},
-      followups: [],
-      demo,
-    },
-    player,
-    now,
-  )
+  const room: Room = {
+    game,
+    hidden: {},
+    history: [],
+    seen: {},
+    actions: [],
+    votes: {},
+    first: {},
+    followups: [],
+    demo,
+  }
+  if (typeof player === 'string') {
+    game.party = true
+    game.displayOnline = true
+    room.seen[player] = now
+    return room
+  }
+  return join(room, player, now)
 }
 export function join(room: Room, who: Identity, now: number) {
   const r = structuredClone(room),
     g = r.game
+  check(!isDisplay(g, who.id), 'The display cannot take a seat. Join from a phone.')
   if (byId(g, who.id)) {
     r.seen[who.id] = now
     byId(g, who.id).online = true
@@ -136,6 +148,13 @@ export function join(room: Room, who: Identity, now: number) {
   return r
 }
 export function leave(room: Room, id: string) {
+  if (isDisplay(room.game, id)) {
+    const r = structuredClone(room)
+    r.game.players = []
+    r.game.host = ''
+    r.seen = {}
+    return r
+  }
   const r = structuredClone(room),
     g = r.game,
     p = member(g, id)
@@ -175,6 +194,7 @@ function phase(r: Room, next: Phase, now: number, players: Player[] = [], durati
   g.step++
   g.phase = next
   g.waiting = players.map((p) => p.id)
+  if (g.party) g.decisions = players.length
   g.deadline = duration ? now + duration * 1000 * (r.demo ? Math.max(3, players.length * 2) : 1) : 0
 }
 function start(r: Room, now: number, rng: Random, available: Pack[]) {
@@ -217,6 +237,7 @@ function turn(r: Room, now: number) {
   delete g.event
   delete g.roll
   delete g.attacker
+  delete g.sabotageBlocked
   delete g.capped
   r.votes = {}
   r.first = {}
@@ -556,6 +577,7 @@ function respond(
         check(canShield(p, g.finish))
         p.items.shield--
         if (g.phase === 'defend') {
+          if (g.party) g.sabotageBlocked = true
           log(g, 'Immunity stopped Sabotage.')
           commit(r, now, rng, pool)
           return
@@ -599,16 +621,27 @@ export function advance(
 ): Room {
   const r = structuredClone(room),
     g = r.game
-  member(g, id)
+  if (!isDisplay(g, id)) member(g, id)
+  if (r.demo && g.party && !isDisplay(g, id)) member(g, id).online = true
   if (!r.demo) {
     r.seen[id] = now
     for (const p of g.players) p.online = now - r.seen[p.id] < seconds.offline * 1000
-    if (!byId(g, g.host)?.online) {
+    if (g.party) {
+      g.displayOnline = now - r.seen[g.host] < seconds.offline * 1000
+      if (!g.displayOnline || !live(g).length) {
+        if (g.deadline) r.pausedAt ??= now
+        return r
+      }
+      if (r.pausedAt !== undefined) {
+        if (g.deadline) g.deadline += now - r.pausedAt
+        delete r.pausedAt
+      }
+    } else if (!byId(g, g.host)?.online) {
       g.host = live(g)[0].id
       log(g, byId(g, g.host).name + ' is now host.')
     }
   }
-  if (g.phase === 'lobby' || g.phase === 'won') return r
+  if (g.phase === 'lobby' || g.phase === 'won' || (g.party && !live(g).length)) return r
   const pool = packs(g, available)
   const expired = g.deadline > 0 && now >= g.deadline
   if (g.phase === 'reroll' && (expired || !active(g).online)) sabotage(r, now, rng, pool)
@@ -648,7 +681,16 @@ export function act(
 ): Room {
   const r = advance(room, id, now, rng, available),
     g = r.game,
-    p = member(g, id)
+    p = byId(g, id)
+  if (isDisplay(g, id)) {
+    check(
+      (g.phase === 'lobby' && ['start', 'settings', 'remove'].includes(a.type)) ||
+        (g.phase === 'won' && ['again', 'lobby'].includes(a.type)),
+      'Only controllers can make player decisions',
+    )
+  } else if (g.party && !g.displayOnline && g.phase !== 'lobby') {
+    check(false, 'Waiting for the TV to reconnect')
+  }
   check(typeof a.id === 'string' && a.id.length > 0 && a.id.length <= 64)
   const key = id + ':' + a.id
   if (r.actions.includes(key)) return r
@@ -696,7 +738,7 @@ export function act(
           'Change the selected expansion explorer first',
         )
         g.settings = { brutal: s.brutal, length: s.length, packs: [...s.packs], extras }
-        if (!r.demo) g.players.forEach((x) => (x.ready = false))
+        if (!r.demo || g.party) g.players.forEach((x) => (x.ready = false))
         g.step++
         break
       }
@@ -736,7 +778,12 @@ export function act(
       g.prize = v
       g.step++
     } else {
-      check(isHost && g.prize !== undefined && (a.type === 'again' || a.type === 'lobby'))
+      check(
+        isHost &&
+          (g.prize !== undefined ||
+            (g.party && !byId(g, g.winner!).online && a.type === 'lobby')) &&
+          (a.type === 'again' || a.type === 'lobby'),
+      )
       if (a.type === 'again') {
         g.players.forEach((x) => (x.ready = true))
         start(r, now, rng, available)

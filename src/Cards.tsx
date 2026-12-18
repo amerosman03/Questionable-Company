@@ -157,7 +157,7 @@ export function Roll({ g, me, send, demo }: Play) {
     </div>
   )
 }
-function Defense({ send, g, me }: Pick<Play, 'send'> & Partial<Pick<Play, 'g' | 'me'>>) {
+export function Defense({ send, g, me }: Pick<Play, 'send'> & Partial<Pick<Play, 'g' | 'me'>>) {
   if (g && me && penalties(g, me).length > 1) {
     return (
       <div className="answers">
@@ -196,7 +196,7 @@ const instructions: Partial<Record<Phase, string>> = {
   forecast: 'Who will receive the most votes?',
   revote: 'Vote again. Keep your answer or change it.',
 }
-function Question({ g, me, send }: Play) {
+export function Question({ g, me, send }: Play) {
   const e = g.event!,
     p = active(g),
     mine = g.waiting.includes(me),
@@ -248,7 +248,7 @@ function Question({ g, me, send }: Play) {
     </>
   )
 }
-function Reveal({ g, me }: Pick<Play, 'g' | 'me'>) {
+export function Reveal({ g, me }: Pick<Play, 'g' | 'me'>) {
   const e = g.event!,
     hall = e.kind === 'hall',
     eye = e.kind === 'eye',
@@ -362,7 +362,7 @@ function Reveal({ g, me }: Pick<Play, 'g' | 'me'>) {
     </div>
   )
 }
-function Facing({ p, target }: { p: Player; target: Player }) {
+export function Facing({ p, target }: { p: Player; target: Player }) {
   return (
     <div className="facing">
       <span>
@@ -402,20 +402,7 @@ export function Encounter(play: Play) {
             {byId(g, me).name}, choose a path.{g.bonusForks ? ' Left if time runs out.' : ''}
           </p>
         )}
-        <div className="forks">
-          {['Left', 'Right'].map((name, i) => (
-            <button key={i} disabled={!canRoute} onClick={() => send('route', i)}>
-              <b>{name} path</b>
-              {g.tiles
-                .filter((t) => t.fork === fork && t.side === i)
-                .map((t) => (
-                  <small key={t.id}>
-                    {t.index}. {label(t)}
-                  </small>
-                ))}
-            </button>
-          ))}
-        </div>
+        <Paths {...play} />
         {!canRoute && <Waiting g={g} />}
       </>
     )
@@ -578,6 +565,27 @@ export function Encounter(play: Play) {
           {control(end)}
         </>
       )}
+    </div>
+  )
+}
+
+export function Paths({ g, me, send }: Play) {
+  const canRoute = g.bonusForks ? g.waiting.includes(me) : me === g.active
+  const fork = g.bonusForks?.[canRoute ? me : g.waiting[0]] ?? active(g).pos
+  return (
+    <div className="forks">
+      {['Left', 'Right'].map((name, i) => (
+        <button key={i} disabled={!canRoute} onClick={() => send('route', i)}>
+          <b>{name} path</b>
+          {g.tiles
+            .filter((t) => t.fork === fork && t.side === i)
+            .map((t) => (
+              <small key={t.id}>
+                {t.index}. {label(t)}
+              </small>
+            ))}
+        </button>
+      ))}
     </div>
   )
 }

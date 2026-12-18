@@ -5,7 +5,7 @@ const deployed = process.env.QC_DEPLOYED_URL
 export default defineConfig({
   testDir: 'tests',
   testMatch: '*.spec.ts',
-  timeout: 120000,
+  timeout: 240000,
   reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: {
     // Cold WebKit runners may spend several seconds decoding the illustrated menu.

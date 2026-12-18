@@ -40,7 +40,7 @@ test('two isolated authenticated browsers synchronize through the local Edge Fun
   }
   const button = (p: Page, name: string) =>
     p.getByRole('button', { name, exact: true }).click({ timeout: 12000 })
-  await button(host, 'Create Expedition')
+  await button(host, 'Create Online Expedition')
   await host.getByPlaceholder('Enter your name').fill('Lou')
   await button(host, 'Create room')
   await expect(host.locator('.room b')).toBeVisible({ timeout: 12000 })
@@ -178,7 +178,7 @@ test('six different anonymous sessions race for one Sabotage slot', async ({ bro
     await expect(page.locator('.room b')).toBeVisible({ timeout: 15000 })
   }
   await host.goto(origin)
-  await click(host, 'Create Expedition')
+  await click(host, 'Create Online Expedition')
   await profile(host, 0)
   const code = await host.locator('.room b').innerText()
   await Promise.all(
@@ -236,4 +236,68 @@ test('six different anonymous sessions race for one Sabotage slot', async ({ bro
     expect(game.attacker).toBe(outcomes[0].attacker)
   }
   await Promise.all(pages.map((page) => page.close()))
+})
+
+test('a dedicated TV and two independently authenticated controllers reconnect, roll and defend', async ({
+  browser,
+}) => {
+  const origin = process.env.QC_LOCAL_URL!
+  expect(origin).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):/)
+  const host = await browser.newPage({ viewport: { width: 1920, height: 1080 } }),
+    guests = await Promise.all(
+      [0, 1].map(() => browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })),
+    )
+  const views: Game[] = [],
+    errors: string[] = []
+  const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click()
+  host.on('response', async (r) => {
+    if (!r.url().endsWith('/functions/v1/game') || r.request().method() !== 'POST') return
+    const result = await r.json().catch(() => undefined)
+    if (result?.game) views.push(result.game)
+    if (result?.error) errors.push(result.error)
+  })
+  for (const page of [host, ...guests]) page.on('pageerror', (e) => errors.push(e.message))
+  await host.goto(origin)
+  await button(host, 'Host Party')
+  await expect(host.locator('.partyCode')).toBeVisible({ timeout: 15000 })
+  const code = await host.locator('.partyCode').innerText()
+  const invite = new URL(host.url())
+  invite.search = '?join=' + code
+  await expect(host.locator('.occupied')).toHaveCount(0)
+  for (const [index, guest] of guests.entries()) {
+    await guest.goto(invite.href)
+    await guest.getByPlaceholder('Enter your name').fill(['River', 'Pine'][index])
+    await guest.locator('.heroes button').nth(index).click()
+    await button(guest, 'Join room')
+    await button(guest, 'I’m ready')
+  }
+  await expect(host.locator('.occupied .green')).toHaveCount(2, { timeout: 15000 })
+  await button(host, 'Start Expedition')
+  await expect(host.locator('.standing')).toHaveCount(2, { timeout: 10000 })
+  const first = views.at(-1)!.players[0].name === 'River' ? 0 : 1
+  const player = guests[first],
+    rival = guests[1 - first]
+  await Promise.all([host.reload(), player.reload()])
+  await expect(host.locator('.standing')).toHaveCount(2, { timeout: 15000 })
+  await expect(rival.getByText('LOOK AT THE TV!')).toBeVisible({ timeout: 12000 })
+  await button(player, 'Roll die')
+  await expect(host.locator('.totem .die')).toBeVisible({ timeout: 10000 })
+  await button(player, 'Keep roll')
+  await button(rival, 'Sabotage')
+  await button(player, 'Immunity')
+  await expect.poll(() => views.at(-1)?.players[0].pos, { timeout: 15000 }).toBeGreaterThan(0)
+  const id = views[0].host
+  for (const g of views) {
+    expect(g.host).toBe(id)
+    expect(g.party).toBe(true)
+    expect(g.players.some((p) => p.id === id)).toBe(false)
+    for (const field of ['hidden', 'votes', 'first', 'followups', 'seen', 'actions'])
+      expect(g).not.toHaveProperty(field)
+  }
+  for (const guest of guests) await expect(guest.locator('.mapWrap')).toHaveCount(0)
+  expect(errors).toEqual([])
+  await button(host, 'Expedition menu')
+  await button(host, 'End party')
+  await expect(host.locator('.title')).toBeVisible({ timeout: 10000 })
+  for (const p of [host, ...guests]) await p.close()
 })

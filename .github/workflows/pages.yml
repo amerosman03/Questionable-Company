@@ -40,11 +40,11 @@ jobs:
       - run: node scripts/demo.mjs
       - run: npx playwright install --with-deps chromium webkit
       - name: Test Chromium and the offline edition
-        run: npm run test:browser -- demo.spec portable.spec
+        run: npm run test:browser -- demo.spec portable.spec party.spec chambers.spec --workers=1
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
       - name: Test WebKit
-        run: npm run test:browser -- demo.spec
+        run: npm run test:browser -- demo.spec party.spec --workers=1
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
           QC_BROWSER: webkit
@@ -156,3 +156,7 @@ jobs:
           exit 1
       - name: Play a full demo on the live site using iPhone WebKit emulation
         run: npm run test:browser -- demo.spec --grep "complete demo"
+
+      - name: Test the live Party simulation with two touch controllers
+        if: vars.VITE_SUPABASE_URL == '' || vars.VITE_SUPABASE_PUBLISHABLE_KEY == ''
+        run: npm run test:browser -- party.spec --grep "two-controller party"

@@ -65,6 +65,10 @@ export type Encounter = {
 export type Game = {
   code: string
   host: string
+  // In Party Mode the host is a display, never an explorer.
+  party?: boolean
+  displayOnline?: boolean
+  decisions?: number
   players: Player[]
   settings: Settings
   rules: string
@@ -84,6 +88,7 @@ export type Game = {
   remaining: number
   capped?: boolean
   attacker?: string
+  sabotageBlocked?: boolean
   event?: Encounter
   effects: Effect[]
   winner?: string
@@ -95,6 +100,7 @@ export type Room = {
   game: Game
   hidden: Secrets
   history: string[]
+  pausedAt?: number
   seen: Record<string, number>
   actions: string[]
   votes: Ballot

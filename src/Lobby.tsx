@@ -33,7 +33,6 @@ export function Lobby({
   const host = g.host === me
   const [edit, setEdit] = useState<Player | 'add'>()
   const [copy, setCopy] = useState('Copy invite link')
-  const [help, setHelp] = useState(false)
   const s = g.settings,
     all = g.players.every((p) => p.ready && p.online) && g.players.length >= 2
   return (
@@ -115,91 +114,7 @@ export function Lobby({
           )}
           <p className="hint">2–6 players · Best with 3–6</p>
         </section>
-        <section>
-          <h3>Expedition length</h3>
-          <div className="lengths">
-            {(Object.keys(lengths) as Length[]).map((length) => (
-              <button
-                key={length}
-                disabled={!host}
-                aria-pressed={s.length === length}
-                onClick={() => send('settings', { ...s, length })}
-              >
-                {length}
-                <small>{lengths[length].finish} spaces</small>
-              </button>
-            ))}
-          </div>
-          <div className="row brutal">
-            <div>
-              <b>Brutal Hot Seat</b>{' '}
-              <button aria-label="About Brutal Hot Seat" onClick={() => setHelp(!help)}>
-                <CircleHelp />
-              </button>
-              <small>Friendships not included in warranty.</small>
-            </div>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label="Brutal Hot Seat"
-              checked={s.brutal}
-              disabled={!host}
-              onChange={() => send('settings', { ...s, brutal: !s.brutal })}
-            />
-          </div>
-          {help && (
-            <p className="hint">
-              Enables ruthless questions about appearance, personality, insecurities, and
-              relationships. Proceed at your own social risk.
-            </p>
-          )}
-          <h3>Question packs</h3>
-          <div className="row">
-            <b>{base.name}</b>
-            <small>{base.questions.length} cards</small>
-          </div>
-          {[...expansions, ...(demo && pack ? [pack] : [])].map((p) => (
-            <label className="row pack" key={p.id}>
-              <span>
-                {p.name}
-                <small>{p.description}</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={s.packs.includes(p.id)}
-                disabled={!host}
-                onChange={(e) =>
-                  send('settings', {
-                    ...s,
-                    packs: e.target.checked
-                      ? [...s.packs, p.id]
-                      : s.packs.filter((i) => i !== p.id),
-                  })
-                }
-              />
-            </label>
-          ))}
-          {expansions
-            .filter((p) => s.packs.includes(p.id))
-            .flatMap((p) =>
-              Object.keys(p.settings ?? {}).map((name) => {
-                const key = p.id + '.' + name
-                return (
-                  <label key={key} className="row">
-                    {name}
-                    <input
-                      type="checkbox"
-                      disabled={!host}
-                      checked={s.extras?.[key] ?? false}
-                      onChange={(e) =>
-                        send('settings', { ...s, extras: { ...s.extras, [key]: e.target.checked } })
-                      }
-                    />
-                  </label>
-                )
-              }),
-            )}
-        </section>
+        <LobbyRules {...{ g, me, send, demo, pack }} />
       </div>
       <p className="retention">
         {demo
@@ -239,5 +154,96 @@ export function Lobby({
         </Modal>
       )}
     </main>
+  )
+}
+
+export function LobbyRules({ g, me, send, demo, pack }: Play & { pack?: Pack }) {
+  const [help, setHelp] = useState(false)
+  const s = g.settings,
+    host = g.host === me
+  return (
+    <section>
+      <h3>Expedition length</h3>
+      <div className="lengths">
+        {(Object.keys(lengths) as Length[]).map((length) => (
+          <button
+            key={length}
+            disabled={!host}
+            aria-pressed={s.length === length}
+            onClick={() => send('settings', { ...s, length })}
+          >
+            {length}
+            <small>{lengths[length].finish} spaces</small>
+          </button>
+        ))}
+      </div>
+      <div className="row brutal">
+        <div>
+          <b>Brutal Hot Seat</b>{' '}
+          <button aria-label="About Brutal Hot Seat" onClick={() => setHelp(!help)}>
+            <CircleHelp />
+          </button>
+          <small>Friendships not included in warranty.</small>
+        </div>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="Brutal Hot Seat"
+          checked={s.brutal}
+          disabled={!host}
+          onChange={() => send('settings', { ...s, brutal: !s.brutal })}
+        />
+      </div>
+      {help && (
+        <p className="hint">
+          Enables ruthless questions about appearance, personality, insecurities, and relationships.
+          Proceed at your own social risk.
+        </p>
+      )}
+      <h3>Question packs</h3>
+      <div className="row">
+        <b>{base.name}</b>
+        <small>{base.questions.length} cards</small>
+      </div>
+      {[...expansions, ...(demo && pack ? [pack] : [])].map((p) => (
+        <label className="row pack" key={p.id}>
+          <span>
+            {p.name}
+            <small>{p.description}</small>
+          </span>
+          <input
+            type="checkbox"
+            checked={s.packs.includes(p.id)}
+            disabled={!host}
+            onChange={(e) =>
+              send('settings', {
+                ...s,
+                packs: e.target.checked ? [...s.packs, p.id] : s.packs.filter((i) => i !== p.id),
+              })
+            }
+          />
+        </label>
+      ))}
+      {expansions
+        .filter((p) => s.packs.includes(p.id))
+        .flatMap((p) =>
+          Object.keys(p.settings ?? {}).map((name) => {
+            const key = p.id + '.' + name
+            return (
+              <label key={key} className="row">
+                {name}
+                <input
+                  type="checkbox"
+                  disabled={!host}
+                  checked={s.extras?.[key] ?? false}
+                  onChange={(e) =>
+                    send('settings', { ...s, extras: { ...s.extras, [key]: e.target.checked } })
+                  }
+                />
+              </label>
+            )
+          }),
+        )}
+    </section>
   )
 }

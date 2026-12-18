@@ -573,3 +573,106 @@ test('disconnecting cannot cancel a committed fork crossing or an automatic trap
   assert.equal(resumed.game.players[0].routes[fork], 0)
   assert.equal(resumed.game.active, 'p1')
 })
+
+function partySetup(kind: Event, count = 3) {
+  const room = setup(kind, 3, count)
+  room.game.party = true
+  room.game.host = 'screen'
+  room.game.displayOnline = true
+  room.seen.screen = now
+  return room
+}
+function partyLand(kind: Event, count = 3) {
+  return send(partySetup(kind, count), 'roll', undefined, undefined, 0)
+}
+test('the TV never receives sealed votes, predictions, token spending or hidden locations', () => {
+  const screen = (r: Room) => view(r, 'screen')
+  for (const kind of ['eye', 'cross', 'hall', 'mirrors', 'dispute'] as const) {
+    const first = partyLand(kind)
+    assert.throws(() => send(first, 'choose', 0, 'screen'))
+    const middle = vote(first, 0)
+    const publicState = screen(middle)
+    assert.equal(publicState.waiting.length, publicState.decisions! - 1)
+    for (const key of ['hidden', 'history', 'votes', 'first', 'followups', 'seen', 'actions'])
+      assert(!(key in publicState))
+    assert.equal(publicState.event!.votes, undefined)
+    assert.equal(publicState.event!.second, undefined)
+    assert.equal(publicState.event!.answer, undefined)
+    if (kind === 'eye') {
+      assert.equal(publicState.players[1].items.eye, 3)
+      assert.equal(view(middle, 'p1').players[1].items.eye, 2)
+      assert.throws(() => send(middle, 'choose', 0, 'p0'))
+      const locked = vote(middle, 1)
+      assert.equal(screen(locked).event!.votes, undefined)
+      const reveal = screen(vote(locked, 0))
+      assert.deepEqual(reveal.event!.votes, { p1: 0, p2: 1 })
+      assert.equal(reveal.event!.answer, 0)
+      assert.deepEqual(
+        reveal.effects.map((x) => x.delta),
+        [2, -1],
+      )
+    } else if (kind === 'cross') {
+      assert.deepEqual(screen(vote(middle, 1)).event!.votes, { p0: 0, p1: 1 })
+    } else {
+      const locked = vote(middle, 1, 1)
+      if (kind === 'hall') {
+        const predictions = vote(locked, 1, 0)
+        assert.equal(screen(predictions).event!.tally, undefined)
+        assert.equal(screen(predictions).event!.votes, undefined)
+        const reveal = screen(vote(predictions, 1))
+        assert.deepEqual(reveal.event!.tally, [1, 2, 0])
+        assert.deepEqual(reveal.event!.second, { p0: 1, p1: 0, p2: 1 })
+        assert.deepEqual(
+          reveal.effects.map((x) => x.id),
+          ['p0', 'p2'],
+        )
+      } else {
+        assert.deepEqual(screen(locked).event!.votes, { p0: 0, p1: 1, p2: 1 })
+        if (kind === 'mirrors') {
+          const second = vote(send(locked, 'next'), 1, 0)
+          assert.equal(screen(second).event!.second, undefined)
+          assert.deepEqual(screen(vote(second, 0)).event!.second, { p0: 1, p1: 0, p2: 0 })
+        }
+      }
+    }
+  }
+  const secret = partySetup('hidden')
+  assert(Object.keys(secret.hidden).length > 0)
+  assert(!('hidden' in screen(secret)))
+  const chain = send(secret, 'roll', undefined, undefined, 0)
+  assert.equal(screen(chain).event!.layers, undefined)
+  assert.deepEqual(screen(send(chain, 'next')).event!.layers, [chain.followups[0]])
+})
+test('a missing display pauses the vote without inheriting a seat and reconnects as host', () => {
+  const room = partyLand('hall')
+  room.seen.screen = now - 46000
+  const away = advance(room, 'p1', now)
+  assert.equal(away.game.displayOnline, false)
+  assert.throws(() => send(away, 'choose', 0, 'p1'), /TV to reconnect/)
+  const later = now + 60000
+  let waiting = away
+  for (const p of away.game.players) waiting = advance(waiting, p.id, later)
+  const back = advance(waiting, 'screen', later)
+  assert.equal(back.game.host, 'screen')
+  assert.equal(back.game.displayOnline, true)
+  assert.equal(back.game.deadline, room.game.deadline + 60000)
+  assert.deepEqual(back.game.waiting, room.game.waiting)
+  assert.deepEqual(back.votes, {})
+})
+test('only the winning controller spins and picks a prize, only the display replays', () => {
+  const r = partySetup('ordinary', 6)
+  active(r.game).pos = r.game.finish - 1
+  const won = send(r, 'roll', undefined, undefined, 0)
+  assert.equal(won.game.winner, 'p0')
+  assert.throws(() => send(won, 'spin', undefined, 'screen'))
+  assert.throws(() => send(won, 'spin', undefined, 'p1'))
+  const wheel = send(won, 'spin')
+  assert.throws(() => send(wheel, 'prize', 1, 'screen'))
+  const selected = send(wheel, 'prize', 2)
+  assert.throws(() => send(selected, 'again'))
+  const replay = send(selected, 'again', undefined, 'screen')
+  assert.equal(replay.game.phase, 'roll')
+  assert.equal(replay.game.players.length, 6)
+  assert(!replay.game.players.some((p) => p.id === 'screen'))
+  assert.equal(send(selected, 'lobby', undefined, 'screen').game.phase, 'lobby')
+})

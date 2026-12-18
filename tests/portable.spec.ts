@@ -21,7 +21,7 @@ test('the single HTML file opens the demo, rolls and resumes without a network c
   expect(
     await page.locator('.brand img').evaluate((i: HTMLImageElement) => i.naturalWidth),
   ).toBeGreaterThan(100)
-  await tap('Create Expedition')
+  await tap('Create Online Expedition')
   await expect(page.getByText('Online play isn’t connected')).toBeVisible()
   await tap('Close')
   await tap('Demo Mode')

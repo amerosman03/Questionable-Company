@@ -278,7 +278,7 @@
   z-index: 7;
   font-size: 14px;
 }
-aside {
+.table > aside {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -918,7 +918,7 @@ aside {
   .table {
     flex-direction: column;
   }
-  aside {
+  .table > aside {
     width: 100%;
     border-left: 0;
     border-top: 2px solid #dca34f;

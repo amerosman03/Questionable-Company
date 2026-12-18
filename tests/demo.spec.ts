@@ -11,7 +11,7 @@ test('mobile menu, configuration, help and playable local lobby', async ({ page 
   await page.evaluate(async () => {
     await document.fonts.ready
   })
-  await click(page, 'Create Expedition')
+  await click(page, 'Create Online Expedition')
   await expect(page.getByText('Online play isn’t connected')).toBeVisible()
   await click(page, 'Close')
   await click(page, 'How to Play')

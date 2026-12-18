@@ -6,16 +6,18 @@
 | --- | --- |
 | React app, profiles, lobby and preferences | `src/main.tsx`, `Common.tsx`, `Lobby.tsx` |
 | Scrollable map, cards, camera, results and wheel | `src/Board.tsx`, `Cards.tsx`, `Adventure.tsx` |
-| Local simulation and authenticated client | `src/services.ts` |
+| Shared display, controller and responsive styles | `src/PartyDisplay.tsx`, `Controller.tsx`, `party.css` |
+| Same-browser party simulator | `src/partySimulation.ts`, `partyWorker.ts` |
+| Single-device demo and authenticated client | `src/services.ts` |
 | Controls, artwork and sound | `src/main.css`, `src/adventure.css`, `src/media.ts`, `public/art/` |
 | Balance and rules | `supabase/functions/_shared/config.ts`, `board.ts`, `engine.ts`, `model.ts` |
 | Pack registry, deck filters and version lookup | `supabase/functions/_shared/content.ts`, `content/`, `releases.ts` |
 | Online request handling | `supabase/functions/game/index.ts`, `supabase/functions/_shared/server.ts` |
 | Data access and cleanup | `supabase/migrations/` |
-| Automated checks | `tests/engine.test.ts`, `content.test.ts`, `server.test.ts`, `demo.spec.ts`, `portable.spec.ts`, `online.spec.ts` |
+| Automated checks | `tests/engine.test.ts`, `content.test.ts`, `server.test.ts`, `demo.spec.ts`, `portable.spec.ts`, `party.spec.ts`, `chambers.spec.ts`, `online.spec.ts` |
 | Portable demo and Pages checks | `scripts/demo.mjs`, `scripts/check-public.mjs`, `.github/workflows/pages.yml` |
 
-Both modes send commands through the same phase machine. The demo runs it locally. In online rooms, only the Edge Function loads the full document and computes results. Production randomness comes from Web Crypto. Tests inject known random sequences. A game can progress without waiting for an animation to finish.
+All modes send commands through the same phase machine. The demo runs it locally. In online rooms, only the Edge Function loads the full document and computes results. Production randomness comes from Web Crypto. Tests inject known random sequences. A game can progress without waiting for an animation to finish.
 
 ## Rules and balancing
 
@@ -23,7 +25,15 @@ Edit `config.ts` for board sizes, allocations, timeouts, starting items, trap na
 
 Only exact, ordinary die movement can win. The landing order is victory, occupied node, hidden chamber, visible encounter and ordinary question. Rewards and penalties never start a second encounter. A bonus crossing a fork allows a route choice. A missed bonus route choice takes the left fork. Movement effects are computed before Immunity. Spending Immunity on the harmful end of a swap cancels both sides. A skipped active Eye answer refunds predictions and keeps guesses private. An incomplete Crossing Fates has no movement. Tied leaders all count for Hall forecasts. No votes means no leader. Tied finishers share a ranking.
 
-Re-roll, Sabotage, Immunity, predictions and private votes have deadlines. Missing votes abstain. Deadlines run on the server when a client next syncs or acts. There is no per-room background timer. Open discussions remain under player control. A disconnected host is replaced after 45 seconds when another member checks in. An offline explorer takes the left branch if their roll is already in progress. Automatic traps resolve even when the explorer disconnects. A trap requiring that explorer to choose a victim ends without a target. If only one explorer is connected, a new roll waits for a second explorer. If the winner disconnects, the host may finish the single prize draw.
+Re-roll, Sabotage, Immunity, predictions and private votes have deadlines. Missing votes abstain. Deadlines run on the server when a client next syncs or acts. There is no per-room background timer. Open discussions remain under player control. In independent Online Mode a disconnected host is replaced after 45 seconds when another member checks in. An offline explorer takes the left branch if their roll is already in progress. Automatic traps resolve even when the explorer disconnects. A trap requiring that explorer to choose a victim ends without a target. If only one explorer is connected, a new roll waits for a second explorer. In independent Online Mode, if the winner disconnects the host may finish the single prize draw.
+
+## Party sessions
+
+The Edge Function accepts `{op: "create", party: true}` to create a room with no players. Migration 003 gives the display authenticated room membership without adding it to the explorer array. The display can edit lobby rules, remove disconnected explorers, start, replay, return to the lobby or end the room. The engine rejects player actions from that actor. Only the winning controller can spin the wheel. If the winner disconnects, the TV may return to the lobby. The display role never migrates. When a heartbeat detects an absent display or no connected controllers, outstanding deadlines pause until the display and at least one controller are back.
+
+The TV receives the same public projection as other members. The waiting list and original number of eligible decisions give progress without exposing private responses. Eye spending is masked until the answer is revealed. The display never receives the unpublished room document. Controllers use their own authenticated projections and mute Web Audio. The board, movement, exposure rules, end conditions and prizes are shared.
+
+Without a backend, a dedicated worker in each simulated tab serializes commands through read/write transactions in the same IndexedDB database. The UI receives a projected snapshot. BroadcastChannel sends only invalidations. Only the code and optional public explorer identifier appear in recovery links. The same profile keeps the local credentials to restore a closed tab. Expired rooms are rejected after 24 hours of inactivity and swept on creation. A person with access to the browser profile can read or change simulated saves. This is a playtest tool. Use the authenticated backend for actual multiplayer.
 
 ## Online security model
 
@@ -72,7 +82,7 @@ The titles, scenery, explorers, expressions, item tokens and encounter paintings
 | `events.webp` | Two columns by three rows for Hall, Altar, Mirrors, Dispute, Hidden Catacombs and Trap Room |
 | `tokens.webp` | Two by two for Eye, Immunity, Re-roll and Sabotage |
 
-Keep the same grid, order and alpha channel when replacing sprites. Check both screen orientations, overlapping pawns, motion reduction and text contrast. Timing constants and original sound cues live in `src/media.ts`. CSS keyframes live in the two stylesheets.
+Keep the same grid, order and alpha channel when replacing sprites. Check both screen orientations, overlapping pawns, motion reduction and text contrast. Timing constants and original sound cues live in `src/media.ts`. CSS keyframes live in the main, adventure and party stylesheets.
 
 ## Migrations and maintenance
 

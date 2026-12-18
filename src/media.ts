@@ -46,7 +46,16 @@ export function tone(f: number, d = 0.16, offset = 0, type: OscillatorType = 'si
   osc.stop(start + d)
 }
 export function cue(g: Game) {
-  if (g.phase === 'won')
+  if (g.party && g.phase === 'roll') {
+    tone(294, 0.38)
+    tone(440, 0.65, 0.14)
+  } else if (g.party && (g.phase === 'predict' || g.phase === 'forecast')) {
+    tone(523, 0.8)
+    tone(784, 0.95, 0.18)
+  } else if (g.party && (g.phase === 'debate' || g.phase === 'shield')) {
+    tone(392, 0.6)
+    tone(587, 0.75, 0.1)
+  } else if (g.phase === 'won')
     [196, 294, 392, 494, 587, 784].forEach((n, i) => tone(n, 1.6, 0.15 * i, 'triangle'))
   else if (g.phase === 'defend' || g.phase === 'trap') {
     tone(80, 0.75, 0, 'sawtooth')

@@ -7,6 +7,7 @@ export type RequestData = {
   code?: string
   name?: string
   hero?: number
+  party?: boolean
   action?: Action
 }
 export type RPC = (name: string, params: Record<string, unknown>) => Promise<unknown>
@@ -23,7 +24,8 @@ export async function handle(actor: string, data: RequestData, rpc: RPC) {
     let document: Room,
       expected = 0
     const now = Date.now()
-    if (op === 'create') document = release(ruleset).createRoom(room_code, who, now)
+    if (op === 'create')
+      document = release(ruleset).createRoom(room_code, data.party === true ? actor : who, now)
     else {
       const record = (await rpc('qc_read', { actor, room_code, joining: op === 'join' })) as {
         revision: number

@@ -18,6 +18,7 @@ type Profile = Omit<Identity, 'id'>
 export type Snapshot = { game: Game; me: string; revision: number; now: number }
 export interface Session {
   demo: boolean
+  simulated?: boolean
   sync(): Promise<Snapshot>
   send(a: Action, as?: string): Promise<Snapshot>
   add(p: Profile): Promise<Snapshot>
